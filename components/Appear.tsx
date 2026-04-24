@@ -1,13 +1,15 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ElementType, ReactNode } from "react";
 import { useAppear } from "@/lib/useAppear";
+
+type AppearTag = "div" | "section" | "article" | "li" | "header" | "aside";
 
 type Props = {
   children: ReactNode;
   delayMs?: number;
   className?: string;
-  as?: "div" | "section" | "article" | "li" | "header";
+  as?: AppearTag;
 };
 
 export default function Appear({
@@ -16,8 +18,8 @@ export default function Appear({
   className = "",
   as = "div",
 }: Props) {
-  const ref = useAppear<HTMLDivElement>(delayMs);
-  const Tag = as as any;
+  const ref = useAppear<HTMLElement>(delayMs);
+  const Tag = as as ElementType;
   return (
     <Tag ref={ref} className={("appear " + className).trim()}>
       {children}
