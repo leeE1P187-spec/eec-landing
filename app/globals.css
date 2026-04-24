@@ -1263,3 +1263,155 @@ button { font: inherit; background: none; border: 0; color: inherit; cursor: poi
 }
 .gaps-done { color: var(--text-muted); text-decoration: line-through; }
 .gaps-done .gaps-check { background: var(--red); border-color: var(--red); }
+
+/* ============ MOBILE POLISH (≤ 980px) ============ */
+/* The hero's scroll-pinning is disabled under 980px (see earlier rules), so
+   scenes flow as a regular document on phones. That means every pin-era
+   affordance — the SCROLL hint, the absolute-stacked card pile, the HUD —
+   becomes decoration at best, a layout bug at worst. These rules replace the
+   desktop choreography with a readable mobile stack. */
+
+@media (max-width: 980px) {
+
+  /* Section rhythm — tighten from 120px/32px to 72px/20px, with a touch more
+     breathing room at the top of each block. */
+  .sec { padding: 72px 20px; }
+  .sec-services { padding-top: 56px; }
+  .sec-accred { padding: 40px 20px; }
+  .sec-stats { padding: 72px 20px; }
+  .sec-quote { padding: 72px 20px 96px; }
+  .shead { margin-bottom: 36px; }
+  .sec-head-row { margin-bottom: 36px; gap: 20px; }
+  .two-col { gap: 16px; }
+
+  /* Nav — smaller gap so "Get a Quote" has room */
+  .nav-inner { padding: 12px 18px; gap: 16px; }
+  .nav .btn-red { padding: 9px 14px; font-size: 13px; }
+
+  /* Hero Scene A — cinematic first-screen feel rather than a content stack.
+     Use min-height so the intro owns roughly a full phone viewport. */
+  .hero-scene-a { min-height: 100svh; display: flex; align-items: center; padding: 24px 20px 48px; }
+  .hero-scene-a .hero-sticky { padding: 0; min-height: 0; }
+  .hero-headline-col { max-width: 100%; }
+  .hero-sub-quiet { font-size: 15px; margin: 20px 0 28px; max-width: 100%; }
+  .hero-cta { gap: 10px; margin-bottom: 28px; }
+  .hero-cta .btn-lg { padding: 14px 20px; font-size: 14.5px; flex: 1; justify-content: center; min-height: 48px; }
+  .hero-metarow { gap: 20px 24px; padding-top: 20px; max-width: 100%; }
+  .meta-item { min-width: 0; flex: 1 1 30%; }
+  .meta-label { font-size: 9.5px; }
+  .meta-value { font-size: 14px; }
+
+  /* Kill the SCROLL hint on mobile — overlaps the metarow and has no
+     meaning when pinning is off. */
+  .hero-scroll-hint { display: none; }
+
+  /* Hero typography — scale up the min end of the clamp so the headline
+     actually reads like a hero on a small screen. */
+  .hero-headline { font-size: clamp(40px, 10.5vw, 56px); line-height: 1.0; letter-spacing: -0.03em; max-width: 100%; }
+
+  /* Hero Scene B — the house diagram + pin copy. Without pinning, let side
+     copy and diagram stack with proper spacing. Diagram needs real height so
+     pins don't overlap. */
+  .hero-scene-b { padding: 56px 20px 40px; }
+  .hero-scene-b .hero-sticky { padding: 0; }
+  .hero-side-copy { max-width: 100%; margin-bottom: 28px; }
+  .hero-side-copy .cards-title { font-size: clamp(26px, 6.6vw, 34px); line-height: 1.08; }
+  .house-wrap { max-width: 100%; margin: 0; aspect-ratio: 5/4.4; }
+  .hpin-panel { min-width: 150px; padding: 10px 12px; }
+  .hpin-label { font-size: 12px; }
+  .hpin-row dd { font-size: 10.5px; }
+  .hpin-row dt { font-size: 9px; }
+
+  /* Hero Scene C — drop the absolute card-pile on mobile. All 5 cards render
+     as a normal vertical list so the user reads them in order while scrolling.
+     Progress rail and scene-transform are irrelevant without pinning. */
+  .hero-scene-c { padding: 56px 20px 40px; }
+  .hero-scene-c .hero-sticky { padding: 0; }
+  .cards-side { margin-bottom: 28px; }
+  .cards-title { font-size: clamp(28px, 7vw, 40px); line-height: 1.04; }
+  .cards-sub { font-size: 14.5px; max-width: 100%; margin-bottom: 24px; }
+  .hero-progress-rail { display: none; }
+  .cards-stack { position: static; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+  .hcard {
+    position: static !important;
+    inset: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+    padding: 28px 22px;
+    gap: 14px;
+  }
+  .hcard-title { font-size: 22px; }
+  .hcard-body { font-size: 14px; }
+  .hcard-stats { gap: 10px; padding-top: 14px; }
+  .hcard-stat dd { font-size: 14px; }
+
+  /* Section head */
+  .shead-title { font-size: clamp(28px, 7vw, 40px); line-height: 1.06; }
+  .shead-sub { font-size: 15px; }
+  .shead-kicker { font-size: 10px; margin-bottom: 14px; }
+
+  /* Service cards — narrower so two don't nearly fit (which creates a tease) */
+  .svc-track { padding-right: 20px; margin-right: -20px; gap: 14px; }
+  .svc-card { flex-basis: 280px; }
+  .svc-body { padding: 20px 20px 22px; }
+  .svc-name { font-size: 19px; }
+  .svc-desc { font-size: 13.5px; }
+
+  /* Packages — tabs wrap to two rows nicely; tier cards get tighter padding */
+  .pkg-tabs { gap: 2px; margin-bottom: 28px; }
+  .pkg-tab { padding: 12px 14px; font-size: 13px; }
+  .tier { padding: 28px 22px 26px; gap: 20px; }
+  .tier-price-num { font-size: 44px; }
+  .tier-item { font-size: 14px; }
+  .pkg-fineprint { font-size: 12px; margin-top: 20px; }
+
+  /* Feature cards */
+  .feature-card { padding: 28px 22px; }
+  .feature-title { font-size: 22px; }
+  .feature-body { font-size: 14px; }
+
+  /* Case study — stack as photo / photo / aside with full width */
+  .case-grid { gap: 14px; }
+  .case-side { padding: 24px 22px; gap: 20px; }
+
+  /* Stats — already single column on mobile, just tidy */
+  .stat { padding: 40px 20px; }
+  .stat-num { font-size: clamp(48px, 12vw, 64px); gap: 8px; }
+  .stat-unit { font-size: 15px; }
+  .stat-label { font-size: 13.5px; max-width: 100%; }
+  .stat-index { top: 20px; right: 20px; }
+
+  /* Accreditations — tighter pills */
+  .accred-pill { padding: 10px 14px; font-size: 12px; }
+
+  /* Quote form */
+  .quote-form { padding: 28px 22px 24px; gap: 16px; }
+  .qf-submit-row { flex-direction: column; align-items: stretch; gap: 14px; }
+  .qf-submit-row .btn { justify-content: center; min-height: 48px; }
+
+  /* Footer — tighter */
+  .footer { padding: 56px 20px 32px; }
+  .footer-inner { gap: 40px; }
+  .footer-cols { gap: 28px; padding: 24px 0; }
+
+  /* Dev FAB out of the way on mobile — sits above the fold on landing */
+  .gaps-fab { left: 12px; bottom: 12px; padding: 8px 12px; font-size: 10.5px; }
+  .gaps-panel { left: 12px; right: 12px; width: auto; bottom: 60px; }
+}
+
+/* ≤ 430px (iPhone 16 Pro Max still lands above this, but Mini, iPhone SE, and
+   older Androids benefit from these tighter numbers). */
+@media (max-width: 430px) {
+  .sec { padding: 56px 16px; }
+  .hero-scene-a { padding: 16px 16px 40px; }
+  .hero-scene-b, .hero-scene-c { padding: 40px 16px 32px; }
+  .nav-inner { padding: 10px 14px; }
+  .hero-metarow { gap: 14px 20px; }
+  .hero-cta { flex-direction: column; }
+  .hero-cta .btn-lg { width: 100%; }
+  .hcard { padding: 24px 18px; }
+  .feature-card { padding: 24px 18px; }
+  .tier { padding: 24px 18px 22px; }
+  .quote-form { padding: 22px 18px 20px; }
+  .svc-track { margin-right: -16px; padding-right: 16px; }
+}
