@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, RefObject } from "react";
 
 // ============ DATA ============
 type HousePinData = {
@@ -159,21 +159,40 @@ const HERO_CARDS: HeroCardData[] = [
 
 const SCENE_LABELS = ["Intro", "Diagnose", "Method"] as const;
 
-// ============ PER-SCENE SCROLL PROGRESS HOOK ============
-// Maps the scene wrapper's scroll position onto 0..1 across its pinned range.
-function useSceneProgress(ref: RefObject<HTMLElement>) {
-  const [p, setP] = useState(0);
+// ============ MULTI-SCENE SCROLL PROGRESS HOOK ============
+// Reads N scene wrappers per frame from a single scroll listener, so adding
+// more scenes doesn't multiply React renders. Each scene's progress is 0..1
+// across its pinned range. Only updates state when any progress actually
+// changes (avoids re-rendering when scrolled past the last scene).
+function useScenesProgress(
+  refs: RefObject<HTMLElement>[]
+): number[] {
+  const [progresses, setProgresses] = useState<number[]>(() =>
+    refs.map(() => 0)
+  );
+
   useEffect(() => {
     let raf = 0;
+    const next = new Array(refs.length).fill(0);
+
     const measure = () => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const total = el.offsetHeight - vh;
-      const y = Math.min(Math.max(-rect.top, 0), total);
-      setP(total > 0 ? y / total : 0);
+      let changed = false;
+      for (let i = 0; i < refs.length; i++) {
+        const el = refs[i].current;
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const total = el.offsetHeight - vh;
+        const y = Math.min(Math.max(-rect.top, 0), total);
+        const p = total > 0 ? y / total : 0;
+        if (Math.abs(p - next[i]) > 0.0005) {
+          next[i] = p;
+          changed = true;
+        }
+      }
+      if (changed) setProgresses(next.slice());
     };
+
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(measure);
@@ -186,8 +205,12 @@ function useSceneProgress(ref: RefObject<HTMLElement>) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [ref]);
-  return p;
+    // refs array is stable across renders (same refs), so an identity compare
+    // here would churn for no reason. The length doesn't change at runtime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refs.length]);
+
+  return progresses;
 }
 
 // ============ HERO ROOT ============
@@ -196,9 +219,13 @@ export default function Hero() {
   const sceneBRef = useRef<HTMLDivElement>(null);
   const sceneCRef = useRef<HTMLDivElement>(null);
 
-  const pA = useSceneProgress(sceneARef);
-  const pB = useSceneProgress(sceneBRef);
-  const pC = useSceneProgress(sceneCRef);
+  // useMemo-stabilise the refs array so the hook sees the same identity each
+  // render and doesn't reattach its scroll listener.
+  const refs = useMemo(
+    () => [sceneARef, sceneBRef, sceneCRef],
+    []
+  );
+  const [pA, pB, pC] = useScenesProgress(refs);
 
   // Pick the deepest pinning scene.
   let activeScene = 1;
